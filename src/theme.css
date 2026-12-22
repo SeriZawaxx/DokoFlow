@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 18px; --text-lg--line-height: 28px;
+  --text-xl: 20px; --text-xl--line-height: 28px;
+  --text-2xl: 24px; --text-2xl--line-height: 32px;
+  --text-3xl: 30px; --text-3xl--line-height: 36px;
+  --text-4xl: 36px; --text-4xl--line-height: 42px;
+  --text-5xl: 48px; --text-5xl--line-height: 52px;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: #f2fbf6;
+  --surface: #ffffff;
+  --surface2: #eafbf3;
+  --text: #0b2e22;
+  --dim: #5b7268;
+  --border: #d9efe3;
+  --accent: #0e9f6e;
+  --accent2: #3ed598;
+  --on-accent: #ffffff;
+  --amber: #b45309;
+  --amber-bg: #fef3c7;
+  --red: #b91c1c;
+  --red-bg: #fee2e2;
+  --radius: 16px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--surface2);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #071a12;
+    --surface: #0d2a1e;
+    --surface2: #123626;
+    --text: #e8f7ef;
+    --dim: #9db8ab;
+    --border: #1d4634;
+    --accent: #2fbf8f;
+    --accent2: #3ed598;
+    --on-accent: #04241a;
+    --amber: #fbbf24;
+    --amber-bg: #3a2c07;
+    --red: #fca5a5;
+    --red-bg: #3d1111;
+  }
+}
+
+body { font-family: var(--font-sans); }
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2.25rem;
+  }
+}
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.input { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.75rem; color: var(--text); font-size: 14px; }
+.input:focus { outline: 2px solid var(--accent2); outline-offset: 0; border-color: var(--accent); }
+.btn-primary { background: linear-gradient(135deg, var(--accent2), var(--accent)); color: #fff; font-weight: 700; border-radius: 12px; padding: 0.6rem 1.1rem; display: inline-flex; align-items: center; gap: 0.45rem; justify-content: center; }
+.btn-primary:disabled { opacity: 0.55; }
+.btn-ghost { border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; border-radius: 12px; padding: 0.55rem 1rem; display: inline-flex; align-items: center; gap: 0.45rem; justify-content: center; }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--dim); border-radius: 999px; padding: 0.35rem 0.85rem; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.badge { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 0.15rem 0.55rem; white-space: nowrap; }
+.label { font-size: 13px; font-weight: 600; color: var(--dim); display: block; margin-bottom: 0.3rem; }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
