@@ -15,7 +15,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f2fbf6;
   --surface: #ffffff;
   --surface2: #eafbf3;
@@ -37,25 +37,45 @@
   --space-accent: var(--accent);
 }
 
+/* Dark mode: chosen with the toggle (data-theme="dark"), or following the
+   device setting when the user hasn't picked light explicitly. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071a12;
+  --surface: #0d2a1e;
+  --surface2: #123626;
+  --text: #e8f7ef;
+  --dim: #9db8ab;
+  --border: #1d4634;
+  --accent: #2fbf8f;
+  --accent2: #3ed598;
+  --on-accent: #04241a;
+  --amber: #fbbf24;
+  --amber-bg: #3a2c07;
+  --red: #fca5a5;
+  --red-bg: #3d1111;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #071a12;
-    --surface: #0d2a1e;
-    --surface2: #123626;
-    --text: #e8f7ef;
-    --dim: #9db8ab;
-    --border: #1d4634;
-    --accent: #2fbf8f;
-    --accent2: #3ed598;
-    --on-accent: #04241a;
-    --amber: #fbbf24;
-    --amber-bg: #3a2c07;
-    --red: #fca5a5;
-    --red-bg: #3d1111;
+  :root:not([data-theme="light"]) {
+  color-scheme: dark;
+  --bg: #071a12;
+  --surface: #0d2a1e;
+  --surface2: #123626;
+  --text: #e8f7ef;
+  --dim: #9db8ab;
+  --border: #1d4634;
+  --accent: #2fbf8f;
+  --accent2: #3ed598;
+  --on-accent: #04241a;
+  --amber: #fbbf24;
+  --amber-bg: #3a2c07;
+  --red: #fca5a5;
+  --red-bg: #3d1111;
   }
 }
 
-body { font-family: var(--font-sans); }
+body { font-family: var(--font-sans); background: var(--bg); color: var(--text); transition: background-color 0.2s ease, color 0.2s ease; }
 
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {

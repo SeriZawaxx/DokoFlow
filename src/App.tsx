@@ -4,11 +4,12 @@ import {
 LayoutDashboard, Inbox, Bot, Package, ShoppingBag, Store, Plug, CreditCard, Settings,
 MessageCircle, Send, Sparkles, Truck, Wallet, TrendingUp, ArrowRight, Check,
 Search, Plus, Pencil, Trash2, X, ChevronDown, Star, ShieldCheck, Zap, Globe, Phone,
-Minus, BadgeCheck, CircleAlert, Hand, RotateCcw, LogOut, Eye, EyeOff, Lock, Mail, User, ImagePlus,
+Minus, BadgeCheck, CircleAlert, Hand, RotateCcw, LogOut, Eye, EyeOff, Lock, Mail, User, ImagePlus, Download, Sun, Moon, Monitor,
 } from "lucide-react";
 import type { Actions } from "../server/actions";
 import { api, type ApiResponse } from "./api";
 import logoUrl from "./assets/logo";
+import netlifyExportUrl from "./assets/dokoflow-netlify.zip";
 
 // Netlify build: form limits are enforced by the server schemas; this stub
 // keeps the shared UI code unchanged.
@@ -21,6 +22,31 @@ type Conversation = State["conversations"][number];
 type ShopData = ApiResponse<typeof api, "getStorefront">;
 const DEMO_SLUG = "himalayan-threads";
 const SESSION_KEY = "dokoflow.session";
+const THEME_KEY = "dokoflow.theme";
+type ThemePref = "system" | "light" | "dark";
+function loadThemePref(): ThemePref {
+  try {
+    const v = localStorage.getItem(THEME_KEY);
+    return v === "light" || v === "dark" ? v : "system";
+  } catch { return "system"; }
+}
+function systemTheme(): "light" | "dark" {
+  try { return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; }
+  catch { return "light"; }
+}
+function ThemeToggle({ theme, onToggle }: { theme: "light" | "dark"; onToggle: () => void }) {
+  const dark = theme === "dark";
+  return (
+    <button type="button" className="btn-ghost shrink-0 px-3 py-2"
+      aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+      aria-pressed={dark}
+      title={dark ? "Light mode" : "Dark mode"}
+      onClick={onToggle}>
+      {dark ? <Sun size={17} /> : <Moon size={17} />}
+      <span className="hidden text-sm font-bold min-[430px]:inline">{dark ? "Light" : "Dark"}</span>
+    </button>
+  );
+}
 // The Meta Page Access Token never leaves the seller's browser except to be
 // presented to DokoFlow's server per request (which does not store it).
 const metaTokenKey = (sellerId: number) => `dokoflow.metaToken.${sellerId}`;
@@ -130,7 +156,7 @@ const PLANS = [
   { id: "scale", name: "Scale", price: 2499, blurb: "For teams & high volume", features: ["Everything in Grow", "Unlimited AI replies", "5 team seats & human takeover", "TikTok channel", "Advanced analytics & exports", "Priority support"] },
 ] as const;
 
-function Landing({ onLogin, onRegister, onDemo, onStorefront, demoPending }: { onLogin: () => void; onRegister: (plan: "free" | "grow" | "scale") => void; onDemo: () => void; onStorefront: () => void; demoPending: boolean }) {
+function Landing({ onLogin, onRegister, onDemo, onStorefront, demoPending, theme, onToggleTheme }: { onLogin: () => void; onRegister: (plan: "free" | "grow" | "scale") => void; onDemo: () => void; onStorefront: () => void; demoPending: boolean; theme: "light" | "dark"; onToggleTheme: () => void }) {
   const [faq, setFaq] = useState(0);
   const faqs = [
     ["Do I get my own seller account?", "Yes. Create a seller account with your email and password and you get your own store, catalog, orders, inbox and AI settings — separate from every other seller. You can also explore a private copy of the demo store first, no signup needed."],
@@ -156,6 +182,7 @@ function Landing({ onLogin, onRegister, onDemo, onStorefront, demoPending }: { o
           <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
         </nav>
         <span className="flex shrink-0 items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button type="button" className="btn-ghost whitespace-nowrap px-3.5" onClick={onLogin}>Log in</button>
           <button type="button" className="btn-primary whitespace-nowrap px-3.5" onClick={() => onRegister("free")}>Get started <ArrowRight size={16} className="hidden min-[430px]:inline" /></button>
         </span>
@@ -298,13 +325,15 @@ function Landing({ onLogin, onRegister, onDemo, onStorefront, demoPending }: { o
 }
 
 
-function AuthView({ initialMode, initialPlan, onAuthed, onBack, onDemo, demoPending }: {
+function AuthView({ initialMode, initialPlan, onAuthed, onBack, onDemo, demoPending, theme, onToggleTheme }: {
   initialMode: "login" | "register";
   initialPlan: "free" | "grow" | "scale";
   onAuthed: (token: string) => void;
   onBack: () => void;
   onDemo: () => void;
   demoPending: boolean;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
 }) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
   const [name, setName] = useState("");
@@ -341,9 +370,12 @@ function AuthView({ initialMode, initialPlan, onAuthed, onBack, onDemo, demoPend
   const switchMode = (m: "login" | "register") => { setMode(m); setError(""); };
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-6xl flex-col px-4 pb-16 sm:px-6">
-      <header className="flex items-center justify-between py-5">
+      <header className="flex items-center justify-between gap-2 py-5">
         <button type="button" aria-label="Back to DokoFlow home" onClick={onBack}><Logo size={42} /></button>
-        <button type="button" className="btn-ghost" onClick={onBack}>← Back to home</button>
+        <span className="flex items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          <button type="button" className="btn-ghost" onClick={onBack}>← Back to home</button>
+        </span>
       </header>
       <div className="grid flex-1 items-center gap-10 py-6 lg:grid-cols-2">
         <div className="hidden lg:block">
@@ -1691,7 +1723,7 @@ function AccountCard({ data, token, onLogout, onCreateAccount }: { data: State; 
   );
 }
 
-function SettingsView({ data, token, onLogout, onCreateAccount }: { data: State; token: string; onLogout: () => void; onCreateAccount: () => void }) {
+function SettingsView({ data, token, onLogout, onCreateAccount, themePref, onThemePref }: { data: State; token: string; onLogout: () => void; onCreateAccount: () => void; themePref: ThemePref; onThemePref: (p: ThemePref) => void }) {
   const queryClient = useQueryClient();
   const [form, setForm] = useState(data.store);
   const [notice, setNotice] = useState("");
@@ -1726,6 +1758,49 @@ function SettingsView({ data, token, onLogout, onCreateAccount }: { data: State;
         <p className="text-sm" style={{ color: "var(--dim)" }}>Your seller account, store profile, branding, delivery, payments and notifications.</p>
       </div>
       <AccountCard data={data} token={token} onLogout={onLogout} onCreateAccount={onCreateAccount} />
+      <section className="card space-y-3 p-5" aria-label="Appearance">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-extrabold">Appearance</h3>
+            <p className="mt-0.5 text-sm" style={{ color: "var(--dim)" }}>Light, dark, or follow your device. Saved on this device.</p>
+          </div>
+          <div className="flex gap-2" role="group" aria-label="Theme">
+            {([
+              { id: "light", label: "Light", icon: <Sun size={15} /> },
+              { id: "dark", label: "Dark", icon: <Moon size={15} /> },
+              { id: "system", label: "System", icon: <Monitor size={15} /> },
+            ] as const).map((o) => (
+              <button key={o.id} type="button" aria-pressed={themePref === o.id}
+                className={`chip flex items-center gap-1.5 ${themePref === o.id ? "chip-on" : ""}`}
+                onClick={() => onThemePref(o.id)}>
+                {o.icon} {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="card space-y-3 p-5" aria-label="Export to Netlify">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-xl">
+            <h3 className="font-extrabold">Export to Netlify</h3>
+            <p className="mt-1 text-sm" style={{ color: "var(--dim)" }}>
+              Download the full DokoFlow project ready to deploy on your own Netlify account — React site,
+              Netlify Functions backend, product pictures in Netlify Blobs, and data in a free Supabase
+              (Postgres) database. Unzip it, follow the README inside (create a Supabase project, set one
+              environment variable, deploy from Git or the Netlify CLI), and DokoFlow runs on your own domain.
+            </p>
+          </div>
+          <a href={netlifyExportUrl} download="dokoflow-netlify.zip" className="btn-primary px-4 py-2.5 text-sm">
+            <Download size={16} /> Download Netlify export (.zip)
+          </a>
+        </div>
+        <ol className="list-decimal space-y-1 pl-5 text-sm" style={{ color: "var(--dim)" }}>
+          <li>Create a free project at supabase.com and copy the Transaction pooler connection string (Connect button), with your database password filled in.</li>
+          <li>Push the unzipped folder to GitHub (or use the Netlify CLI).</li>
+          <li>Import it in Netlify and set <span className="font-mono font-bold">SUPABASE_DATABASE_URL</span> to that connection string.</li>
+          <li>Deploy — tables and the demo store are created automatically on first visit.</li>
+        </ol>
+      </section>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card space-y-4 p-5" aria-label="Store profile">
           <h3 className="font-extrabold">Store profile</h3>
@@ -1816,6 +1891,26 @@ export function App() {
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
   const [authPlan, setAuthPlan] = useState<"free" | "grow" | "scale">("free");
   const [shopSlug, setShopSlug] = useState(DEMO_SLUG);
+  const [themePref, setThemePref] = useState<ThemePref>(loadThemePref);
+  const [systemDark, setSystemDark] = useState(() => systemTheme() === "dark");
+  const theme: "light" | "dark" = themePref === "system" ? (systemDark ? "dark" : "light") : themePref;
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+  const chooseTheme = (pref: ThemePref) => {
+    setThemePref(pref);
+    try {
+      if (pref === "system") localStorage.removeItem(THEME_KEY);
+      else localStorage.setItem(THEME_KEY, pref);
+    } catch { /* choice still applies for this visit */ }
+  };
+  const toggleTheme = () => chooseTheme(theme === "dark" ? "light" : "dark");
 
   const state = useQuery({
     queryKey: ["state", token],
@@ -1896,6 +1991,8 @@ export function App() {
           onDemo={() => demo.mutate()}
           onStorefront={() => { setShopSlug(DEMO_SLUG); setView("shop"); window.scrollTo({ top: 0 }); }}
           demoPending={demo.isPending}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
         {demo.error && (
           <p role="alert" className="mx-auto max-w-6xl px-4 pb-8 text-sm font-bold sm:px-6" style={{ color: "var(--red)" }}>
@@ -1917,6 +2014,8 @@ export function App() {
           onBack={() => setView("landing")}
           onDemo={() => demo.mutate()}
           demoPending={demo.isPending}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
       </div>
     );
@@ -1930,6 +2029,7 @@ export function App() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <button type="button" aria-label="Back to DokoFlow home" onClick={() => setView(token ? "app" : "landing")}><Logo size={40} /></button>
             <div className="flex gap-2">
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
               {token
                 ? <button type="button" className="btn-primary" onClick={() => go("overview")}>Seller dashboard</button>
                 : <button type="button" className="btn-ghost" onClick={() => openAuth("register")}>Sell with DokoFlow</button>}
@@ -1982,6 +2082,10 @@ export function App() {
               </button>
             ))}
           </nav>
+          <div className="flex items-center justify-between gap-2 px-1 py-1">
+            <span className="text-sm font-bold" style={{ color: "var(--dim)" }}>{theme === "dark" ? "Dark mode" : "Light mode"}</span>
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
+          </div>
           <button type="button" className="btn-ghost w-full" onClick={() => setView("landing")}><Globe size={16} /> Landing page</button>
           <button type="button" className="btn-ghost mt-2 w-full" onClick={logout}><LogOut size={16} /> Log out</button>
           <p className="mt-3 flex items-center gap-1.5 text-xs" style={{ color: "var(--dim)" }}>
@@ -1992,8 +2096,9 @@ export function App() {
 
         <main className="min-w-0 flex-1 px-4 pb-28 pt-5 sm:px-6 md:pb-10">
           <div className="mb-5 flex items-center justify-between gap-2 md:hidden">
-            <button type="button" aria-label="Back to DokoFlow landing page" onClick={() => setView("landing")}><Logo size={38} name={data?.store.productName ?? "DokoFlow"} /></button>
+            <button type="button" aria-label="Back to DokoFlow landing page" onClick={() => setView("landing")}><Logo size={38} hideNameOnMobile name={data?.store.productName ?? "DokoFlow"} /></button>
             <span className="flex items-center gap-2">
+              <ThemeToggle theme={theme} onToggle={toggleTheme} />
               <span className="badge max-w-36 truncate" style={{ background: "var(--surface2)", color: "var(--accent)" }}>{data?.store.storeName ?? "My store"}</span>
               <button type="button" aria-label="Log out" className="btn-ghost px-2.5 py-2" onClick={logout}><LogOut size={16} /></button>
             </span>
@@ -2027,6 +2132,7 @@ export function App() {
               key={`${JSON.stringify(data.store)}-${data.seller.name}`}
               data={data} token={token} onLogout={logout}
               onCreateAccount={() => openAuth("register")}
+              themePref={themePref} onThemePref={chooseTheme}
             />
           )}
           {state.error && !/session has expired/i.test(String(state.error)) && (
