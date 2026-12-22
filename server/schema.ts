@@ -1,12 +1,12 @@
-import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { integer, pgTable, primaryKey, serial, text, timestamp } from "drizzle-orm/pg-core";
 
-export const kv = sqliteTable("kv", {
+export const kv = pgTable("kv", {
   key: text("key").primaryKey(),
   value: text("value").notNull(),
 });
 
-export const sellers = sqliteTable("sellers", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const sellers = pgTable("sellers", {
+  id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
   passwordHash: text("password_hash").notNull(),
@@ -15,26 +15,26 @@ export const sellers = sqliteTable("sellers", {
   plan: text("plan", { enum: ["free", "grow", "scale"] }).notNull().default("free"),
   isDemo: integer("is_demo").notNull().default(0),
   failedLogins: integer("failed_logins").notNull().default(0),
-  lockedUntil: integer("locked_until", { mode: "timestamp_ms" }),
-  lastLoginAt: integer("last_login_at", { mode: "timestamp_ms" }),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });
 
-export const sessions = sqliteTable("sessions", {
+export const sessions = pgTable("sessions", {
   tokenHash: text("token_hash").primaryKey(),
   sellerId: integer("seller_id").notNull(),
-  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });
 
-export const sellerSettings = sqliteTable("seller_settings", {
+export const sellerSettings = pgTable("seller_settings", {
   sellerId: integer("seller_id").notNull(),
   key: text("key").notNull(),
   value: text("value").notNull(),
 }, (t) => [primaryKey({ columns: [t.sellerId, t.key] })]);
 
-export const products = sqliteTable("products", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const products = pgTable("products", {
+  id: serial("id").primaryKey(),
   sellerId: integer("seller_id"),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
@@ -47,11 +47,11 @@ export const products = sqliteTable("products", {
   imageBlobKey: text("image_blob_key"),
   hue: integer("hue").notNull().default(160),
   sold: integer("sold").notNull().default(0),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });
 
-export const orders = sqliteTable("orders", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
   sellerId: integer("seller_id"),
   code: text("code").notNull(),
   customer: text("customer").notNull(),
@@ -66,11 +66,11 @@ export const orders = sqliteTable("orders", {
   deliveryFee: integer("delivery_fee").notNull().default(0),
   total: integer("total").notNull(),
   note: text("note").notNull().default(""),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });
 
-export const channelConnections = sqliteTable("channel_connections", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const channelConnections = pgTable("channel_connections", {
+  id: serial("id").primaryKey(),
   sellerId: integer("seller_id").notNull(),
   provider: text("provider", { enum: ["facebook", "instagram"] }).notNull(),
   externalId: text("external_id").notNull(),
@@ -81,12 +81,12 @@ export const channelConnections = sqliteTable("channel_connections", {
   // server-side; it stays in the seller's browser and is sent per request.
   tokenFingerprint: text("token_fingerprint").notNull().default(""),
   status: text("status").notNull().default("connected"),
-  connectedAt: integer("connected_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
-  lastSyncAt: integer("last_sync_at", { mode: "timestamp_ms" }),
+  connectedAt: timestamp("connected_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
+  lastSyncAt: timestamp("last_sync_at", { withTimezone: true }),
 });
 
-export const conversations = sqliteTable("conversations", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
   sellerId: integer("seller_id"),
   externalKey: text("external_key"),
   externalUserId: text("external_user_id"),
@@ -95,14 +95,14 @@ export const conversations = sqliteTable("conversations", {
   unread: integer("unread").notNull().default(0),
   aiEnabled: integer("ai_enabled").notNull().default(1),
   intent: text("intent").notNull().default("General"),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });
 
-export const messages = sqliteTable("messages", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
   conversationId: integer("conversation_id").notNull(),
   externalId: text("external_id"),
   sender: text("sender", { enum: ["customer", "ai", "human"] }).notNull(),
   text: text("text").notNull(),
-  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(() => new Date()),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().$defaultFn(() => new Date()),
 });

@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@libsql/client": "^0.15.0",
+    "postgres": "^3.4.5",
     "@netlify/blobs": "^8.0.0",
     "@tanstack/react-query": "^5.62.0",
     "drizzle-orm": "^0.45.0",
